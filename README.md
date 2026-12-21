@@ -1,6 +1,14 @@
-# Ejercicio Contenedores y Virtualización
+# Ejercicio DevOps
 
-Actividad final del módulo 3.
+Actividad final del módulo 4 Máster en IA, Cloud Computing & DevOps de Pontia.
+
+## Members
+
+- Albert Vila Calvo
+- Josep Pi Serra
+- Najib Bahij
+
+## Run the app
 
 Run the app locally:
 
