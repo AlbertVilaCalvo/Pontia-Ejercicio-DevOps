@@ -1,0 +1,98 @@
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  check-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "3.14"
+          working-directory: "backend"
+      - name: Install dev dependencies
+        run: uv sync --only-dev --locked
+      - name: Check formatting
+        run: uv run --no-sync ruff format --check
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "3.14"
+          working-directory: "backend"
+      - name: Install dev dependencies
+        run: uv sync --only-dev --locked
+      - name: Run lint
+        run: uv run --no-sync ruff check
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs:
+      - check-format
+      - lint
+    # https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers
+    services:
+      # Label used to access the service container
+      postgres:
+        # Docker Hub image
+        image: postgres:18.7-alpine3.24
+        env:
+          POSTGRES_DB: notes
+          POSTGRES_PASSWORD: password
+        # Set health checks to wait until postgres has started
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          # Maps tcp port 5432 on service container to the host
+          - 5432:5432
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+          python-version: "3.14"
+          working-directory: "backend"
+      - name: Install all dependencies
+        run: uv sync --locked
+      - name: Run tests
+        env:
+          POSTGRES_DB: notes
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_HOST: localhost
+        run: |
+          # Run FastAPI server in production mode and in the background
+          uv run --no-sync fastapi run &
+          # Wait for the server to be ready
+          curl --retry-connrefused --retry 7 http://localhost:8000/notes
+          # Run tests after the server is ready
+          uv run --no-sync test_python.py
