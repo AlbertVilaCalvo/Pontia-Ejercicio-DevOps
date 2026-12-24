@@ -21,7 +21,7 @@ jobs:
     name: Deploy to Azure Container Apps
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: staging
+    # environment: staging # Since we are using vairables and secrets, no need to call enviroment here.
     steps:
       - name: Login to Azure
         uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
