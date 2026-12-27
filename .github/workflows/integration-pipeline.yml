@@ -50,7 +50,6 @@ jobs:
         run: uv run --no-sync ruff check
 
   lint-dockerfile:
-    name: Dockerfile lint (Hadolint)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
