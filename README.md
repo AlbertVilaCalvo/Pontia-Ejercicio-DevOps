@@ -29,3 +29,7 @@ docker compose down --volumes
 ```
 
 Open http://localhost:8080/docs in your browser.
+
+## Pipelines
+
+1. `integration-pipeline.yml` - Continuous Integration pipeline for checking code format, linting Python (ruff) and Dockerfile (Hadolint), running tests, and validating Docker image build. The 5 checks are required to merge into the `main` branch.

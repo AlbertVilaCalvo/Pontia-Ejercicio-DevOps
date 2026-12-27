@@ -23,7 +23,7 @@ EXPOSE 8080
 # Use the non-root user to run our application.
 # We create the user early, install as root and switch just before CMD.
 # The app can read /app but not modify its own code or packages.
-USER nonroot
+USER 999
 
 # uv run syncs the environment again before running, and includes development
 # dependencies by default (ruff), so we use --no-sync to avoid installing them
