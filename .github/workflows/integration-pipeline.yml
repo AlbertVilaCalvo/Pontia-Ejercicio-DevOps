@@ -33,7 +33,7 @@ jobs:
       - name: Check formatting
         run: uv run --no-sync ruff format --check
 
-  lint:
+  lint-python:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -49,12 +49,22 @@ jobs:
       - name: Run lint
         run: uv run --no-sync ruff check
 
+  lint-dockerfile:
+    name: Dockerfile lint (Hadolint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: backend/Dockerfile
+
   tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     needs:
       - check-format
-      - lint
+      - lint-python
     env:
       POSTGRES_DB: notes
       POSTGRES_USER: postgres
@@ -104,7 +114,8 @@ jobs:
     timeout-minutes: 10
     needs:
       - check-format
-      - lint
+      - lint-python
+      - lint-dockerfile
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate Docker image builds
