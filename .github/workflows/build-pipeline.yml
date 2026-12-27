@@ -33,5 +33,25 @@ jobs:
           context: ./backend
           push: true
           tags: |
-            ${{ env.IMAGE_NAME }}:latest
             ${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      # Queued runs may start out of push order. Check the current tip of main so
+      # an older commit does not overwrite the latest tag after a newer build.
+      - name: Update latest tag only if this commit is still the tip of main branch
+        env:
+          COMMIT_SHA: ${{ github.sha }}
+        # Without shell: bash, if git ls-remote failed, for example because of a network error, the
+        # step would still pass. It would print "main has advanced" and would not update latest. This
+        # is because the default shell only looks at the last command in a pipe, which here is cut.
+        # Adding shell: bash to this step turns on pipefail, so the step fails visibly instead.
+        shell: bash
+        run: |
+          MAIN_SHA=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+
+          if [ "$COMMIT_SHA" = "$MAIN_SHA" ]; then
+            docker buildx imagetools create \
+              --tag "$IMAGE_NAME:latest" \
+              "$IMAGE_NAME:${COMMIT_SHA}"
+          else
+            echo "main has advanced; leaving latest unchanged."
+          fi
