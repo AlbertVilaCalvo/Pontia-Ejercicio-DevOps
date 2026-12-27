@@ -11,7 +11,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false # set to true since we are using queue
+  cancel-in-progress: false
   queue: max
 
 permissions:
