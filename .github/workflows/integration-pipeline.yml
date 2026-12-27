@@ -93,6 +93,6 @@ jobs:
           # Run FastAPI server in production mode and in the background
           uv run --no-sync fastapi run &
           # Wait for the server to be ready
-          curl --retry-connrefused --retry 7 http://localhost:8000/notes
+          curl --fail --silent --show-error --retry-connrefused --retry 7 http://localhost:8000/notes
           # Run tests after the server is ready
           uv run --no-sync test_python.py
