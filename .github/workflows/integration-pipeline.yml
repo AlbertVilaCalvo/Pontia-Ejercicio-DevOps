@@ -55,6 +55,10 @@ jobs:
     needs:
       - check-format
       - lint
+    env:
+      POSTGRES_DB: notes
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
     # https://docs.github.com/en/actions/tutorials/use-containerized-services/create-postgresql-service-containers
     services:
       # Label used to access the service container
@@ -62,8 +66,9 @@ jobs:
         # Docker Hub image
         image: postgres:18.7-alpine3.24
         env:
-          POSTGRES_DB: notes
-          POSTGRES_PASSWORD: password
+          POSTGRES_DB: ${{ env.POSTGRES_DB }}
+          POSTGRES_USER: ${{ env.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ env.POSTGRES_PASSWORD }}
         # Set health checks to wait until postgres has started
         options: >-
           --health-cmd pg_isready
@@ -85,9 +90,6 @@ jobs:
         run: uv sync --locked
       - name: Run tests
         env:
-          POSTGRES_DB: notes
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: password
           POSTGRES_HOST: localhost
         run: |
           # Run FastAPI server in production mode and in the background
