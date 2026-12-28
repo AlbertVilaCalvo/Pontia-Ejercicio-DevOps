@@ -42,6 +42,17 @@ jobs:
       #       --username "$DOCKERHUB_USERNAME" \
       #       --password "$DOCKERHUB_TOKEN"
 
+      # Change the ingress port from 80 to 8080 to match FastAPI's listening port
+      - name: Set ingress target port
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          CONTAINER_APP_NAME: ${{ vars.AZURE_CONTAINER_APP_NAME }}
+        run: |
+          az containerapp ingress update \
+            --name "$CONTAINER_APP_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --target-port 8080
+
       - name: Deploy Docker image
         env:
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
