@@ -4,9 +4,9 @@ Actividad final del módulo 4 — Máster en IA, Cloud Computing & DevOps de Pon
 
 ## Members
 
-- **Albert Vila Calvo** (`AlbertVilaCalvo`): Desarrollo base de la API FastAPI, migración a PostgreSQL, `Dockerfile` y `docker-compose.yaml`, logging, protección de `main` (GitHub Ruleset), PR #1 (`integration-pipeline.yml`), PR #4 (comentar `Configure Docker Hub registry`), PR #5 (puerto ingress `8080`) y revisión de PR #2 y PR #3.
-- **Josep Pi Serra** (`joseppi`): PR #3 (`deployment-pipeline.yml` hacia Azure Container Apps), configuración del repositorio y token en Docker Hub (`joseppi314/pontia-ejercicio-devops`), gestión de la base de datos externa en Neon Postgres y revisión de PR #1 y PR #2.
-- **Najib Bahij** (`RafaelEnGranada`): PR #2 (`build-pipeline.yml` para construir y publicar la imagen en Docker Hub).
+- **Albert Vila Calvo** (`AlbertVilaCalvo`): Desarrollo de la API FastAPI con PostgreSQL (el código es del ejercicio del módulo Contenedores y Virtualización), logging, `Dockerfile` y `docker-compose.yaml`, protección de `main` (GitHub Ruleset), [PR #1](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/1) (`integration-pipeline.yml`), [PR #4](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/4) (comentar job `Configure Docker Hub registry`), [PR #5](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/5) (cambio puerto ingress a `8080`), creación de la base de datos PostgreSQL externa en [Neon](https://neon.com/) y revisión de [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2) y [PR #3](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/3).
+- **Josep Pi Serra** (`joseppi`): [PR #3](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/3) (`deployment-pipeline.yml` hacia Azure Container Apps), configuración de variables y secrets en GitHub, configuración del repositorio y token en Docker Hub, y revisión de [PR #1](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/1) y [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2).
+- **Najib Bahij** (`RafaelEnGranada`): [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2) (`build-pipeline.yml` para construir y publicar la imagen en Docker Hub).
 
 ## Project overview
 
