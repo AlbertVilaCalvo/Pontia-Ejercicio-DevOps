@@ -59,12 +59,16 @@ Pontia-Ejercicio-DevOps/
 - **`backend/api/`**: arquitectura en capas (`routes` → `services` → `repositories`) con validación de entrada (`schemas.py`), modelo de dominio (`models.py`), conexión obligatoria a PostgreSQL por variables de entorno (`database.py`) y logging estructurado de operaciones y errores `404`.
 - **`backend/Dockerfile`**: imagen de producción basada en `python:3.14-slim-trixie` + `uv:0.13.17`, instalación bloqueada sin dependencias de desarrollo (`uv sync --no-dev --locked`), ejecución con usuario no-root (`USER 999`) en el puerto `8080`.
 - **`docker-compose.yaml`**: levanta `backend` y `db` (`postgres:18.7-alpine3.24`) dentro de la red `mynet`, con volumen persistente `postgres_data` y `healthcheck` (`pg_isready`) para esperar a que la base de datos esté lista antes de iniciar la API.
-- **`.github/workflows/`**: automatización completa CI/CD (ver sección siguiente).
+- **`.github/workflows/`**: automatización completa CI/CD (ver sección [Pipelines](#pipelines)).
 - **`PROBLEMAS_RESUELTOS.md`**: registro de los problemas encontrados durante el desarrollo y despliegue, junto con las mejoras aplicadas respecto al ejemplo de clase.
 
-## Run the app
+## Pipelines
 
-Run the app locally:
+1. `integration-pipeline.yml` - Continuous Integration pipeline for checking code format (`ruff format --check`), linting Python (`ruff check`) and Dockerfile ([Hadolint](https://github.com/hadolint/hadolint)), running integration tests against a PostgreSQL service container, and validating the Docker image build. The 5 checks are required to merge into the `main` branch via GitHub Ruleset (`Protect main branch`).
+2. `build-pipeline.yml` - Builds and pushes the Docker image to Docker Hub (`joseppi314/pontia-ejercicio-devops`), tagging it with the commit SHA first and updating the `latest` tag in a separate step only if the commit is still the tip of `main` (to avoid concurrent workflow runs setting the tag to the wrong image).
+3. `deployment-pipeline.yml` - Deploys the notes application to Azure Container Apps (`ca-devops-grupo-1`). Sets ingress `targetPort` to `8080`, and injects the PostgreSQL connection secrets to the [Neon](https://neon.com/) database. Deployment is manually triggered via GitHub Actions (`workflow_dispatch`).
+
+## Run the app locally
 
 ```shell
 cp .env.example .env
@@ -83,9 +87,3 @@ docker compose down --volumes
 ```
 
 Open http://localhost:8080/docs in your browser.
-
-## Pipelines
-
-1. `integration-pipeline.yml` - Continuous Integration pipeline for checking code format (`ruff format --check`), linting Python (`ruff check`) and Dockerfile (`Hadolint`), running integration tests against a PostgreSQL `18.7-alpine3.24` service container, and validating the Docker image build (`validate-build-docker-image`). The 5 checks are required to merge into the `main` branch via GitHub Ruleset (`Protect main branch`).
-2. `build-pipeline.yml` - Builds and pushes the Docker image to Docker Hub (`joseppi314/pontia-ejercicio-devops`), tagging it with the commit SHA first and updating the `latest` tag in a separate step only if the commit is still the tip of `main`. Uses `concurrency` (`cancel-in-progress: false`, `queue: max`) and `shell: bash` (`pipefail`).
-3. `deployment-pipeline.yml` - Deploys the notes application to Azure Container Apps (`ca-devops-grupo-1`), sets ingress `targetPort` to `8080`, and injects the PostgreSQL connection secrets (`Neon`). Deployment is manually triggered via GitHub Actions `workflow_dispatch`.
