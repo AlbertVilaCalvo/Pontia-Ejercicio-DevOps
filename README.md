@@ -12,6 +12,14 @@ Actividad final del módulo 4 — Máster en IA, Cloud Computing & DevOps de Pon
 
 API REST de gestión de notas construida con **FastAPI**, **SQLModel** y **PostgreSQL** (`18.7-alpine3.24`), gestionada con **uv** y formateada/validada con **Ruff**.
 
+### Endpoints
+
+- `GET /notes`: Retrieve a list of notes, optionally filtered by expiration (`expired=true`).
+- `GET /notes/{id}`: Retrieve a specific note by its ID.
+- `POST /notes`: Create a new note with a title and content.
+- `PATCH /notes/{id}`: Update an existing note's title, content, completed status or deadline.
+- `DELETE /notes/{id}`: Delete a note by its ID.
+
 ### Directory structure
 
 ```text
