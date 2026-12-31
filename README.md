@@ -46,7 +46,7 @@ Pontia-Ejercicio-DevOps/
 │   ├── Dockerfile                     # Imagen de producción (python:3.14-slim-trixie, usuario no-root)
 │   ├── pyproject.toml                 # Dependencias, entrypoint FastAPI y reglas Ruff
 │   ├── README.md                      # Documentación original de la API (módulo 2)
-│   ├── test_python.py                 # Tests de integración HTTP contra la API
+│   ├── test_notes_api.py              # Tests de integración HTTP contra la API
 │   └── uv.lock                        # Lockfile reproducible de dependencias
 ├── .env.example                       # Plantilla de variables de entorno de PostgreSQL
 ├── .gitignore                         # Archivos ignorados por Git (.venv, .env, __pycache__)
@@ -115,3 +115,35 @@ docker compose down --volumes
 ```
 
 Abre http://localhost:8080/docs en el navegador.
+
+## Ejecución de los tests
+
+Los tests de integración (`backend/test_notes_api.py`) hacen peticiones HTTP a `http://127.0.0.1:8000`, el puerto por defecto de `fastapi dev`. El servicio `backend` de Docker Compose usa el puerto `8080`, por lo que hay que iniciar la API aparte con [uv](https://docs.astral.sh/uv/).
+
+Antes de empezar:
+
+- Abre dos terminales en la raíz del repositorio.
+- Crea el archivo `.env` (ver la sección anterior) con las credenciales de la base de datos local de Docker Compose.
+- Comprueba que ningún otro PostgreSQL esté usando el puerto `5432`.
+
+En el primer terminal, inicia la base de datos y la API:
+
+```shell
+docker compose up --detach --wait db
+
+cd backend
+uv sync --locked
+# localhost sustituye al valor de POSTGRES_HOST de .env, que solo funciona dentro de la red de Docker
+POSTGRES_HOST=localhost uv run --env-file ../.env fastapi dev
+```
+
+Espera a que FastAPI muestre `Application startup complete` y, en el segundo terminal, ejecuta los tests:
+
+```shell
+cd backend
+uv run test_notes_api.py
+```
+
+Si todos los tests pasan, el comando termina sin mostrar ningún error.
+
+Al terminar, detén FastAPI con `Ctrl+C`, vuelve a la raíz del repositorio con `cd ..` y ejecuta `docker compose stop db` para detener PostgreSQL y conservar los datos.
