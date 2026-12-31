@@ -5,7 +5,7 @@
 **/__pycache__/
 **/*.py[oc]
 
-test_python.py
+test_notes_api.py
 README.md
 
 **/.DS_Store

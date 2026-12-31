@@ -22,7 +22,7 @@ To run the tests, start the FastAPI server and then run the test script:
 
 ```shell
 uv run fastapi dev
-uv run test_python.py
+uv run test_notes_api.py
 ```
 
 Format:

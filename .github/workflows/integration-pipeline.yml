@@ -106,7 +106,7 @@ jobs:
           # Wait for the server to be ready
           curl --fail --silent --show-error --retry-connrefused --retry 7 http://localhost:8000/notes
           # Run tests after the server is ready
-          uv run --no-sync test_python.py
+          uv run --no-sync test_notes_api.py
 
   validate-build-docker-image:
     runs-on: ubuntu-latest

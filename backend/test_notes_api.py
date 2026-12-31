@@ -5,7 +5,7 @@ import requests
 # To run the tests, start the FastAPI server:
 # uv run fastapi dev
 # Then run this script:
-# uv run test_python.py
+# uv run test_notes_api.py
 
 BASE_URL = "http://127.0.0.1:8000"
 
