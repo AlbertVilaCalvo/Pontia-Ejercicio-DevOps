@@ -16,8 +16,8 @@ API REST de gestión de notas construida con **FastAPI**, **SQLModel** y **Postg
 
 - `GET /notes`: Devuelve hasta 20 notas. Para obtener solo las vencidas, usa `GET /notes?expired=true`.
 - `GET /notes/{id}`: Obtiene una nota por su identificador.
-- `POST /notes`: Crea una nota con título y contenido.
-- `POST /notes/{note_id}/complete`: Marca la nota como completada y devuelve la nota actualizada.
+- `POST /notes`: Crea una nota con título, contenido y, opcionalmente, una fecha límite.
+- `POST /notes/{id}/complete`: Marca la nota como completada y devuelve la nota actualizada.
 - `PATCH /notes/{id}`: Actualiza el título, el contenido, el estado de finalización o la fecha límite de una nota.
 - `DELETE /notes/{id}`: Elimina una nota por su identificador.
 
@@ -65,9 +65,36 @@ Pontia-Ejercicio-DevOps/
 
 ## Pipelines
 
-1. `integration-pipeline.yml` - Comprueba el formato del código (`ruff format --check`), analiza el código Python (`ruff check`) y el Dockerfile ([Hadolint](https://github.com/hadolint/hadolint)), ejecuta tests de integración con PostgreSQL en un contenedor de servicio y verifica que se pueda construir la imagen de Docker. La regla de GitHub «Protect main branch» exige superar las cinco comprobaciones para integrar cambios en `main`.
-2. `build-pipeline.yml` - Construye y publica la imagen de Docker en Docker Hub (`joseppi314/pontia-ejercicio-devops`). Primero etiqueta la imagen con el SHA del commit. En un job aparte, actualiza la etiqueta `latest` solo si ese commit sigue siendo el último de `main` (así evita que ejecuciones simultáneas asignen la etiqueta a una imagen equivocada).
+1. `integration-pipeline.yml` - Comprueba el formato del código (`ruff format --check`), analiza el código Python (`ruff check`) y el Dockerfile ([Hadolint](https://github.com/hadolint/hadolint)), ejecuta tests de integración con PostgreSQL en un contenedor de servicio y verifica que se pueda construir la imagen de Docker. El ruleset de GitHub «Protect main branch» exige superar las cinco comprobaciones para integrar cambios en `main`.
+2. `build-pipeline.yml` - Construye y publica la imagen de Docker en Docker Hub (`joseppi314/pontia-ejercicio-devops`). Primero etiqueta la imagen con el SHA del commit. En un step aparte, actualiza la etiqueta `latest` solo si ese commit sigue siendo el último de `main` (así evita que ejecuciones simultáneas asignen la etiqueta a una imagen equivocada).
 3. `deployment-pipeline.yml` - Despliega la aplicación de notas en Azure Container Apps (`ca-devops-grupo-1`). Configura el puerto (`targetPort`) del ingress a `8080` y pasa a la aplicación los secretos de conexión a la base de datos PostgreSQL de [Neon](https://neon.com/). El despliegue se inicia manualmente desde GitHub Actions (`workflow_dispatch`).
+
+## Variables y secretos de GitHub
+
+Las pipelines de construcción y despliegue necesitan las siguientes variables y secretos, configurados a nivel de repositorio en **Settings → Secrets and variables → Actions**. La pipeline de integración no necesita ninguno.
+
+### Variables
+
+| Nombre                     | Descripción                                              | Pipelines                 |
+| -------------------------- | -------------------------------------------------------- | ------------------------- |
+| `DOCKERHUB_USERNAME`       | Usuario de Docker Hub propietario de la imagen           | Construcción y despliegue |
+| `DOCKERHUB_REPOSITORY`     | Nombre del repositorio de la imagen en Docker Hub        | Construcción y despliegue |
+| `AZURE_RESOURCE_GROUP`     | Grupo de recursos de Azure que contiene la Container App | Despliegue                |
+| `AZURE_CONTAINER_APP_NAME` | Nombre de la Container App                               | Despliegue                |
+
+### Secretos
+
+| Nombre                  | Descripción                                                       | Pipelines    |
+| ----------------------- | ----------------------------------------------------------------- | ------------ |
+| `DOCKERHUB_TOKEN`       | Token de acceso de Docker Hub con permisos de lectura y escritura | Construcción |
+| `AZURE_CLIENT_ID`       | ID de aplicación (cliente) del service principal                  | Despliegue   |
+| `AZURE_CLIENT_SECRET`   | Secreto de cliente del service principal                          | Despliegue   |
+| `AZURE_SUBSCRIPTION_ID` | ID de la suscripción de Azure                                     | Despliegue   |
+| `AZURE_TENANT_ID`       | ID del tenant (directorio) de Azure                               | Despliegue   |
+| `POSTGRES_DB`           | Nombre de la base de datos                                        | Despliegue   |
+| `POSTGRES_USER`         | Usuario de la base de datos                                       | Despliegue   |
+| `POSTGRES_PASSWORD`     | Contraseña de la base de datos                                    | Despliegue   |
+| `POSTGRES_HOST`         | Host de la base de datos, sin protocolo ni puerto                 | Despliegue   |
 
 ## Ejecución local de la aplicación
 
