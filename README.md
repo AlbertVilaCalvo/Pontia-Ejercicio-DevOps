@@ -2,33 +2,34 @@
 
 Actividad final del módulo 4 — Máster en IA, Cloud Computing & DevOps de Pontia.
 
-## Members
+## Integrantes
 
 - **Albert Vila Calvo** (`AlbertVilaCalvo`): Desarrollo de la API FastAPI con PostgreSQL (el código es del ejercicio del módulo Contenedores y Virtualización), logging, `Dockerfile` y `docker-compose.yaml`, protección de `main` (GitHub Ruleset), [PR #1](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/1) (`integration-pipeline.yml`), [PR #4](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/4) (comentar job `Configure Docker Hub registry`), [PR #5](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/5) (cambio puerto ingress a `8080`), creación de la base de datos PostgreSQL externa en [Neon](https://neon.com/) y revisión de [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2) y [PR #3](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/3).
 - **Josep Pi Serra** (`joseppi`): [PR #3](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/3) (`deployment-pipeline.yml` hacia Azure Container Apps), configuración de variables y secrets en GitHub, configuración del repositorio y token en Docker Hub, y revisión de [PR #1](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/1) y [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2).
 - **Najib Bahij** (`RafaelEnGranada`): [PR #2](https://github.com/AlbertVilaCalvo/Pontia-Ejercicio-DevOps/pull/2) (`build-pipeline.yml` para construir y publicar la imagen en Docker Hub).
 
-## Project overview
+## Descripción del proyecto
 
 API REST de gestión de notas construida con **FastAPI**, **SQLModel** y **PostgreSQL** (`18.7-alpine3.24`), gestionada con **uv** y formateada/validada con **Ruff**.
 
 ### Endpoints
 
-- `GET /notes`: Retrieve a list of notes, optionally filtered by expiration (`expired=true`).
-- `GET /notes/{id}`: Retrieve a specific note by its ID.
-- `POST /notes`: Create a new note with a title and content.
-- `PATCH /notes/{id}`: Update an existing note's title, content, completed status or deadline.
-- `DELETE /notes/{id}`: Delete a note by its ID.
+- `GET /notes`: Devuelve hasta 20 notas. Para obtener solo las vencidas, usa `GET /notes?expired=true`.
+- `GET /notes/{id}`: Obtiene una nota por su identificador.
+- `POST /notes`: Crea una nota con título y contenido.
+- `POST /notes/{note_id}/complete`: Marca la nota como completada y devuelve la nota actualizada.
+- `PATCH /notes/{id}`: Actualiza el título, el contenido, el estado de finalización o la fecha límite de una nota.
+- `DELETE /notes/{id}`: Elimina una nota por su identificador.
 
-### Directory structure
+### Estructura de directorios
 
 ```text
 Pontia-Ejercicio-DevOps/
 ├── .github/
 │   └── workflows/
-│       ├── integration-pipeline.yml   # CI: formato, lint, Hadolint, tests y build de validación
-│       ├── build-pipeline.yml         # CD (build): build y push a Docker Hub en main
-│       └── deployment-pipeline.yml    # CD (deploy): despliegue manual en Azure Container Apps
+│       ├── integration-pipeline.yml   # CI: formato, análisis estático, Hadolint, tests y verificación de la construcción de la imagen
+│       ├── build-pipeline.yml         # CD (construcción): crea y publica la imagen en Docker Hub al actualizar main
+│       └── deployment-pipeline.yml    # CD (despliegue): despliegue manual en Azure Container Apps
 ├── backend/
 │   ├── api/
 │   │   ├── repositories/
@@ -54,36 +55,36 @@ Pontia-Ejercicio-DevOps/
 └── README.md                          # Documentación principal del repositorio
 ```
 
-### What each part does
+### Función de cada componente
 
 - **`backend/api/`**: arquitectura en capas (`routes` → `services` → `repositories`) con validación de entrada (`schemas.py`), modelo de dominio (`models.py`), conexión obligatoria a PostgreSQL por variables de entorno (`database.py`) y logging estructurado de operaciones y errores `404`.
 - **`backend/Dockerfile`**: imagen de producción basada en `python:3.14-slim-trixie` + `uv:0.13.17`, instalación bloqueada sin dependencias de desarrollo (`uv sync --no-dev --locked`), ejecución con usuario no-root (`USER 999`) en el puerto `8080`.
-- **`docker-compose.yaml`**: levanta `backend` y `db` (`postgres:18.7-alpine3.24`) dentro de la red `mynet`, con volumen persistente `postgres_data` y `healthcheck` (`pg_isready`) para esperar a que la base de datos esté lista antes de iniciar la API.
+- **`docker-compose.yaml`**: levanta `backend` y `db` (`postgres:18.7-alpine3.24`) dentro de la red `mynet`, con volumen persistente `postgres_data` y healthcheck (`pg_isready`) para esperar a que la base de datos esté lista antes de iniciar la API.
 - **`.github/workflows/`**: automatización completa CI/CD (ver sección [Pipelines](#pipelines)).
 - **`PROBLEMAS_RESUELTOS.md`**: registro de los problemas encontrados durante el desarrollo y despliegue, junto con las mejoras aplicadas respecto al ejemplo de clase.
 
 ## Pipelines
 
-1. `integration-pipeline.yml` - Continuous Integration pipeline for checking code format (`ruff format --check`), linting Python (`ruff check`) and Dockerfile ([Hadolint](https://github.com/hadolint/hadolint)), running integration tests against a PostgreSQL service container, and validating the Docker image build. The 5 checks are required to merge into the `main` branch via GitHub Ruleset (`Protect main branch`).
-2. `build-pipeline.yml` - Builds and pushes the Docker image to Docker Hub (`joseppi314/pontia-ejercicio-devops`), tagging it with the commit SHA first and updating the `latest` tag in a separate step only if the commit is still the tip of `main` (to avoid concurrent workflow runs setting the tag to the wrong image).
-3. `deployment-pipeline.yml` - Deploys the notes application to Azure Container Apps (`ca-devops-grupo-1`). Sets ingress `targetPort` to `8080`, and injects the PostgreSQL connection secrets to the [Neon](https://neon.com/) database. Deployment is manually triggered via GitHub Actions (`workflow_dispatch`).
+1. `integration-pipeline.yml` - Comprueba el formato del código (`ruff format --check`), analiza el código Python (`ruff check`) y el Dockerfile ([Hadolint](https://github.com/hadolint/hadolint)), ejecuta tests de integración con PostgreSQL en un contenedor de servicio y verifica que se pueda construir la imagen de Docker. La regla de GitHub «Protect main branch» exige superar las cinco comprobaciones para integrar cambios en `main`.
+2. `build-pipeline.yml` - Construye y publica la imagen de Docker en Docker Hub (`joseppi314/pontia-ejercicio-devops`). Primero etiqueta la imagen con el SHA del commit. En un job aparte, actualiza la etiqueta `latest` solo si ese commit sigue siendo el último de `main` (así evita que ejecuciones simultáneas asignen la etiqueta a una imagen equivocada).
+3. `deployment-pipeline.yml` - Despliega la aplicación de notas en Azure Container Apps (`ca-devops-grupo-1`). Configura el puerto (`targetPort`) del ingress a `8080` y pasa a la aplicación los secretos de conexión a la base de datos PostgreSQL de [Neon](https://neon.com/). El despliegue se inicia manualmente desde GitHub Actions (`workflow_dispatch`).
 
-## Run the app locally
+## Ejecución local de la aplicación
 
 ```shell
 cp .env.example .env
-# Modify the values in .env as needed
+# Ajusta los valores de .env según sea necesario
 
-# Start all services
+# Inicia todos los servicios
 docker compose up --build
 
-# View service status
+# Consulta el estado de los servicios
 docker compose ps
 
-# Stop everything, but keep the database data
+# Detén todos los servicios y conserva los datos de la base de datos
 docker compose down
-# Stop everything and discard the database data
+# Detén todos los servicios y elimina los datos de la base de datos
 docker compose down --volumes
 ```
 
-Open http://localhost:8080/docs in your browser.
+Abre http://localhost:8080/docs en el navegador.
