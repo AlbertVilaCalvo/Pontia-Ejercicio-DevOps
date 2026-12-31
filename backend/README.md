@@ -39,8 +39,9 @@ uv run ruff check
 
 ## Endpoints
 
-- **GET /notes**: Retrieve a list of notes, optionally filtered by expiration (`expired=true`).
+- **GET /notes**: Retrieve up to 20 notes. To retrieve only expired notes, use `GET /notes?expired=true`.
 - **GET /notes/{id}**: Retrieve a specific note by its ID.
 - **POST /notes**: Create a new note with a title and content.
+- **POST /notes/{note_id}/complete**: Mark the note as completed and return the updated note.
 - **PATCH /notes/{id}**: Update an existing note's title, content, completed status or deadline.
 - **DELETE /notes/{id}**: Delete a note by its ID.
